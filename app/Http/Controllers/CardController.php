@@ -16,7 +16,7 @@ class CardController extends Controller
     public function index()
     {
         //
-        $cards = Card::all();
+        $cards = Card::with('expansion')->get();
         $response = new ApiResponseDTO(
             200,
             'Cards retrieved successfully',
@@ -42,6 +42,7 @@ class CardController extends Controller
             'expansion_id' => 'required|integer|exists:expansions,id',
         ]);
         $card = Card::create($validatedData);
+        $card->load('expansion');
         $response = new ApiResponseDTO(
             201,
             'Card created successfully',
@@ -59,7 +60,7 @@ class CardController extends Controller
     public function show(string $id)
     {
         //
-        $card = Card::findOrFail($id);
+        $card = Card::with('expansion')->find($id);
         if (!$card) {
             $response = new ApiResponseDTO(
                 204,
@@ -87,7 +88,7 @@ class CardController extends Controller
     public function update(Request $request, string $id)
     {
         //
-        $card = Card::findOrFail($id);
+        $card = Card::find($id);
         if (!$card) {
             $response = new ApiResponseDTO(
                 204,
@@ -106,6 +107,7 @@ class CardController extends Controller
             'expansion_id' => 'required|integer|exists:expansions,id',
         ]);
         $card->update($validatedData);
+        $card->load('expansion');
         $response = new ApiResponseDTO(
             200,
             'Card updated successfully',
@@ -123,7 +125,7 @@ class CardController extends Controller
     public function destroy(string $id)
     {
         //
-        $card = Card::findOrFail($id);
+        $card = Card::find($id);
         if (!$card) {
             $response = new ApiResponseDTO(
                 204,
